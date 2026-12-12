@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Pixel Plunge</string>
+    <string name="sign_in_title">PIXEL PLUNGE</string>
+    <string name="sign_in_subtitle">Run, jump, power up, and conquer 9 handcrafted 16-bit stages across 3 worlds.</string>
+    <string name="sign_in_button">Sign in with Google</string>
+    <string name="world_map_title">WORLD MAP</string>
+    <string name="leaderboard_title">GLOBAL LEADERBOARD</string>
+    <string name="play_stage">PLAY</string>
+    <string name="stage_locked">LOCKED</string>
+    <string name="paused_title">PAUSED</string>
+    <string name="stage_clear_title">STAGE CLEAR!</string>
+    <string name="game_over_title">GAME OVER</string>
+    <string name="retry_button">RETRY</string>
+    <string name="next_stage_button">NEXT STAGE</string>
+    <string name="world_map_button">WORLD MAP</string>
+    <string name="resume_button">RESUME</string>
+    <string name="sign_out_button">Sign Out</string>
+    <string name="sound_on_desc">Sound effects enabled</string>
+    <string name="sound_off_desc">Sound effects muted</string>
+    <string name="back_desc">Back</string>
+</resources>

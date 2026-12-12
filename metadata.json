@@ -1,0 +1,6 @@
+{
+  "name": "Pixel Plunge",
+  "description": "A 16-bit side-scrolling platformer game with themed worlds, power-ups, cloud sync, and a global leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

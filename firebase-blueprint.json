@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Authenticated player's campaign progression and aggregate stats.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player's display name."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Sum of best scores across all completed stages."
+        },
+        "totalCoins": {
+          "type": "integer",
+          "description": "Cumulative coins collected."
+        },
+        "totalStars": {
+          "type": "integer",
+          "description": "Total stars earned across all stages (0 to 27)."
+        },
+        "unlockedWorld": {
+          "type": "integer",
+          "description": "Highest unlocked world index (1 to 3)."
+        },
+        "unlockedStage": {
+          "type": "integer",
+          "description": "Highest unlocked stage index within the unlocked world (1 to 3)."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether retro chiptune sound effects are enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "totalScore",
+        "totalCoins",
+        "totalStars",
+        "unlockedWorld",
+        "unlockedStage",
+        "soundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StageRecord": {
+      "title": "StageRecord",
+      "description": "Player's best score, coins, and star rating for a single campaign stage.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player."
+        },
+        "stageId": {
+          "type": "string",
+          "description": "Stage identifier in W-S format (e.g., 1-1)."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest score achieved on this stage."
+        },
+        "bestCoins": {
+          "type": "integer",
+          "description": "Highest coins collected on this stage."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Best star rating earned (1 to 3)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when stage record was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when stage record was updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "stageId",
+        "bestScore",
+        "bestCoins",
+        "stars",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public global leaderboard entry keyed by player UID.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name shown on the leaderboard."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Player's total campaign score used for global ranking."
+        },
+        "totalStars": {
+          "type": "integer",
+          "description": "Total stars earned (0 to 27)."
+        },
+        "highestWorld": {
+          "type": "integer",
+          "description": "Highest unlocked world (1 to 3)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when entry was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when entry was updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "totalScore",
+        "totalStars",
+        "highestWorld",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Player campaign progress and aggregate statistics."
+    },
+    "/users/{userId}/stageRecords/{stageId}": {
+      "schema": { "$ref": "#/entities/StageRecord" },
+      "description": "Per-stage best score and stars owned by the player."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global leaderboard scores readable by signed-in players and writable only by the owner."
+    }
+  }
+}
