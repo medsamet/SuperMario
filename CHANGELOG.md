@@ -3,11 +3,23 @@
 Toutes les modifications notables de ce projet sont consignées dans ce fichier.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versionnage : [SemVer](https://semver.org/lang/fr/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-13
 
 ### Modifié
+- Caméra : Mario est centré horizontalement quelle que soit la largeur de l'écran
+  (bornée aux bords du niveau). Auparavant la vue supposait 18 tuiles et Mario
+  se retrouvait collé au bord droit.
+- Écran de jeu forcé en paysage (la carte du monde et les Records restent libres).
+- Commandes : les boutons gauche, droite et saut sont remplacés par un geste à un doigt,
+  n'importe où sur l'écran — glisser à gauche/droite pour avancer, glisser vers le haut
+  pour sauter (doigt maintenu = saut plus haut).
+- Bouton boule de feu affiché uniquement avec la fleur de feu.
 - CI : actions GitHub mises à jour (checkout v7, setup-java v6, setup-gradle v6,
   upload-artifact v7) pour quitter Node 20, déprécié.
+- Version 1.2.0 (versionCode 3).
+
+### Ajouté
+- `CameraMath` et `SwipeGestureTracker` (logique pure) + tests `ControlsAndCameraTest`.
 
 ## [1.1.0] - 2026-12-13
 

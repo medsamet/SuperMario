@@ -5,7 +5,7 @@
 Jeu de plateforme rétro 16 bits pour Android, 100 % hors-ligne.
 3 mondes × 3 niveaux, power-ups, ennemis, étoiles et records locaux.
 
-- **Version :** 1.1.0 (versionCode 2) — voir [CHANGELOG.md](CHANGELOG.md)
+- **Version :** 1.2.0 (versionCode 3) — voir [CHANGELOG.md](CHANGELOG.md)
 - **Manuel utilisateur :** [docs/manuel-utilisateur.html](docs/manuel-utilisateur.html)
 
 ## Fonctionnalités
@@ -13,6 +13,8 @@ Jeu de plateforme rétro 16 bits pour Android, 100 % hors-ligne.
 - 9 niveaux : Sunny Meadows, Twilight Caverns, Ember Fortress.
 - Super champignon, fleur de feu, boules de feu, lave, drapeau de fin.
 - Note de 1 à 3 étoiles par niveau selon le score.
+- Jeu en paysage, caméra centrée sur Mario.
+- Commandes à un doigt : glisser à gauche/droite pour avancer, vers le haut pour sauter.
 - Progression, records et réglage du son sauvegardés sur l'appareil (Jetpack DataStore).
 - Aucune connexion, aucun compte, aucune permission réseau.
 
@@ -39,8 +41,8 @@ app/src/main/java/com/example/
 │   ├── ProgressModels.kt      UserProgress, StageRecord, UiState
 │   ├── ProgressRules.kt       Règles pures (records, déblocage, totaux)
 │   └── LocalProgressRepository.kt  Persistance DataStore
-├── game/                      Moteur, modèles, niveaux, sprites
-└── ui/                        Écrans Compose + thème
+├── game/                      Moteur, caméra (CameraMath), niveaux, sprites
+└── ui/                        Écrans Compose, geste tactile (SwipeGestureTracker), thème
 ```
 
 ## Compiler
