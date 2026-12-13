@@ -1,3 +1,9 @@
+/**
+ * @file RecordsScreen.kt
+ * @brief Écran « Records » : meilleurs résultats locaux par niveau.
+ *
+ * Remplace l'ancien classement mondial Firestore (v1.0.0).
+ */
 package com.example.ui
 
 import androidx.compose.foundation.BorderStroke
@@ -13,16 +19,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,36 +41,43 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import com.example.R
-import com.example.data.LeaderboardEntry
+import com.example.data.MAX_TOTAL_STARS
+import com.example.data.StageRecord
 import com.example.data.UiState
+import com.example.data.UserProgress
+import com.example.game.LevelCatalog
+import com.example.game.StageDefinition
 import com.example.ui.theme.ArcadeRed
 import com.example.ui.theme.BorderPixel
 import com.example.ui.theme.CoinGold
 import com.example.ui.theme.DeepSlate
 import com.example.ui.theme.MutedSlate
-import com.example.ui.theme.PipeEmerald
 import com.example.ui.theme.SurfaceDark
 import com.example.ui.theme.SurfaceElevated
 import com.example.ui.theme.WarmWhite
 
+/**
+ * @brief Affiche les totaux et, pour chacun des 9 niveaux, le meilleur score,
+ *        les pièces et les étoiles obtenus sur cet appareil.
+ * @param viewModel ViewModel de la campagne.
+ * @param onBack    Retour à la carte du monde.
+ */
 @Composable
-fun LeaderboardScreen(
+fun RecordsScreen(
     viewModel: CampaignViewModel,
-    currentUserId: String,
     onBack: () -> Unit
 ) {
-    val leaderboardState by viewModel.leaderboard.collectAsStateWithLifecycle()
+    val recordsState by viewModel.stageRecords.collectAsStateWithLifecycle()
+    val progressState by viewModel.userProgress.collectAsStateWithLifecycle()
+    val progress = (progressState as? UiState.Success)?.data
 
     Box(
         modifier = Modifier
@@ -89,7 +101,7 @@ fun LeaderboardScreen(
                     onClick = onBack,
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
-                        .testTag("leaderboard_back_button")
+                        .testTag("records_back_button")
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -104,7 +116,7 @@ fun LeaderboardScreen(
                     modifier = Modifier.size(26.dp)
                 )
                 Text(
-                    text = stringResource(R.string.leaderboard_title),
+                    text = stringResource(R.string.records_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = CoinGold,
                     maxLines = 1,
@@ -114,16 +126,10 @@ fun LeaderboardScreen(
 
             Spacer(Modifier.size(12.dp))
 
-            when (val state = leaderboardState) {
+            when (val state = recordsState) {
                 is UiState.Loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            CircularProgressIndicator(color = CoinGold)
-                            Text("Loading global ranks...", style = MaterialTheme.typography.bodyMedium, color = MutedSlate)
-                        }
+                        CircularProgressIndicator(color = CoinGold)
                     }
                 }
                 is UiState.Error -> {
@@ -142,38 +148,13 @@ fun LeaderboardScreen(
                     }
                 }
                 is UiState.Success -> {
-                    val entries = state.data
-                    if (entries.isEmpty()) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.EmojiEvents,
-                                    contentDescription = null,
-                                    tint = CoinGold.copy(alpha = 0.6f),
-                                    modifier = Modifier.size(48.dp)
-                                )
-                                Text(
-                                    text = "No scores posted yet. Clear World 1-1 to claim #1!",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MutedSlate
-                                )
-                            }
-                        }
-                    } else {
-                        LazyColumn(
-                            contentPadding = PaddingValues(bottom = 24.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            itemsIndexed(entries, key = { _, item -> item.userId }) { index, entry ->
-                                LeaderboardRowCard(
-                                    rank = index + 1,
-                                    entry = entry,
-                                    isCurrentUser = entry.userId == currentUserId
-                                )
-                            }
+                    LazyColumn(
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        item { TotalsCard(progress) }
+                        items(LevelCatalog.stages, key = { it.stageId }) { def ->
+                            StageRecordRow(stage = def, record = state.data[def.stageId])
                         }
                     }
                 }
@@ -182,31 +163,59 @@ fun LeaderboardScreen(
     }
 }
 
+/**
+ * @brief Carte des totaux (score, pièces, étoiles).
+ * @param progress Progression courante, ou null pendant le chargement.
+ */
 @Composable
-private fun LeaderboardRowCard(
-    rank: Int,
-    entry: LeaderboardEntry,
-    isCurrentUser: Boolean
-) {
-    val rankColor = when (rank) {
-        1 -> CoinGold
-        2 -> Color(0xFFD5DCE6)
-        3 -> Color(0xFFE08B4F)
-        else -> MutedSlate
+private fun TotalsCard(progress: UserProgress?) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = SurfaceElevated),
+        border = BorderStroke(1.dp, CoinGold.copy(alpha = 0.6f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            TotalCell("SCORE", "${progress?.totalScore ?: 0}", WarmWhite)
+            TotalCell("COINS", "${progress?.totalCoins ?: 0}", CoinGold)
+            TotalCell("STARS", "${progress?.totalStars ?: 0}/$MAX_TOTAL_STARS", CoinGold)
+        }
     }
+}
 
+/**
+ * @brief Cellule libellé + valeur des totaux.
+ * @param label Libellé affiché.
+ * @param value Valeur affichée.
+ * @param color Couleur de la valeur.
+ */
+@Composable
+private fun TotalCell(label: String, value: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = MutedSlate)
+        Text(text = value, style = MaterialTheme.typography.titleMedium, color = color)
+    }
+}
+
+/**
+ * @brief Ligne de record d'un niveau ; « — » s'il n'a jamais été terminé.
+ * @param stage  Définition du niveau.
+ * @param record Record du niveau, ou null.
+ */
+@Composable
+private fun StageRecordRow(stage: StageDefinition, record: StageRecord?) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("leaderboard_row_$rank"),
+            .testTag("record_row_${stage.stageId}"),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isCurrentUser) SurfaceElevated else SurfaceDark
-        ),
-        border = BorderStroke(
-            width = if (isCurrentUser) 2.dp else 1.dp,
-            color = if (isCurrentUser) PipeEmerald else BorderPixel
-        )
+        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
+        border = BorderStroke(1.dp, if (record != null) stage.theme.accentColor.copy(alpha = 0.6f) else BorderPixel)
     ) {
         Row(
             modifier = Modifier
@@ -215,83 +224,40 @@ private fun LeaderboardRowCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Surface(
-                color = rankColor.copy(alpha = 0.16f),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.size(38.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = "#$rank",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = rankColor
-                    )
-                }
-            }
-
-            if (!entry.photoUrl.isNullOrBlank()) {
-                AsyncImage(
-                    model = entry.photoUrl,
-                    contentDescription = "${entry.displayName} avatar",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                )
-            } else {
-                Surface(
-                    shape = CircleShape,
-                    color = ArcadeRed.copy(alpha = 0.85f),
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = (entry.displayName.firstOrNull() ?: 'P').uppercase(),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = WarmWhite
-                        )
-                    }
-                }
-            }
-
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (isCurrentUser) "${entry.displayName} (You)" else entry.displayName,
+                    text = "STAGE ${stage.stageId}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CoinGold
+                )
+                Text(
+                    text = stage.title,
                     style = MaterialTheme.typography.titleMedium,
                     color = WarmWhite,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val stars = record?.stars ?: 0
+                    for (i in 1..3) {
+                        Icon(
+                            imageVector = if (i <= stars) Icons.Filled.Star else Icons.Filled.StarBorder,
+                            contentDescription = null,
+                            tint = if (i <= stars) CoinGold else MutedSlate.copy(alpha = 0.5f),
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
                     Text(
-                        text = "World ${entry.highestWorld}",
+                        text = "  Coins ${record?.bestCoins ?: "—"}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MutedSlate
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Filled.Star,
-                            contentDescription = null,
-                            tint = CoinGold,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(Modifier.width(2.dp))
-                        Text(
-                            text = "${entry.totalStars}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = CoinGold
-                        )
-                    }
                 }
             }
-
             Text(
-                text = "${entry.totalScore}",
+                text = record?.bestScore?.toString() ?: "—",
                 style = MaterialTheme.typography.headlineSmall,
-                color = rankColor
+                color = if (record != null) WarmWhite else MutedSlate
             )
         }
     }

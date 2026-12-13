@@ -1,3 +1,7 @@
+/**
+ * @file WorldMapScreen.kt
+ * @brief Carte du monde : progression, son, accès aux Records et choix du niveau.
+ */
 package com.example.ui
 
 import androidx.compose.foundation.BorderStroke
@@ -20,10 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
@@ -49,13 +51,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.StageRecord
 import com.example.data.UiState
@@ -73,12 +73,17 @@ import com.example.ui.theme.SurfaceDark
 import com.example.ui.theme.SurfaceElevated
 import com.example.ui.theme.WarmWhite
 
+/**
+ * @brief Écran d'accueil listant les 3 mondes et leurs 9 niveaux.
+ * @param viewModel     ViewModel de la campagne.
+ * @param onPlayStage   Appelé avec (monde, niveau) quand un niveau débloqué est choisi.
+ * @param onOpenRecords Ouvre l'écran des records locaux.
+ */
 @Composable
 fun WorldMapScreen(
     viewModel: CampaignViewModel,
     onPlayStage: (Int, Int) -> Unit,
-    onOpenLeaderboard: () -> Unit,
-    onSignOut: () -> Unit
+    onOpenRecords: () -> Unit
 ) {
     val progressState by viewModel.userProgress.collectAsStateWithLifecycle()
     val recordsState by viewModel.stageRecords.collectAsStateWithLifecycle()
@@ -113,8 +118,7 @@ fun WorldMapScreen(
                         progress = progress,
                         isLoading = progressState is UiState.Loading,
                         onToggleSound = { enabled -> viewModel.toggleSound(enabled) },
-                        onOpenLeaderboard = onOpenLeaderboard,
-                        onSignOut = onSignOut
+                        onOpenRecords = onOpenRecords
                     )
                 }
 
@@ -183,13 +187,19 @@ fun WorldMapScreen(
     }
 }
 
+/**
+ * @brief En-tête : titre, bouton son, totaux et accès aux Records.
+ * @param progress      Progression courante (null pendant le chargement).
+ * @param isLoading     true tant que la progression n'est pas lue.
+ * @param onToggleSound Appelé avec le nouvel état du son.
+ * @param onOpenRecords Ouvre l'écran des records.
+ */
 @Composable
 private fun TopPlayerHeader(
     progress: UserProgress?,
     isLoading: Boolean,
     onToggleSound: (Boolean) -> Unit,
-    onOpenLeaderboard: () -> Unit,
-    onSignOut: () -> Unit
+    onOpenRecords: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -211,31 +221,6 @@ private fun TopPlayerHeader(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    if (!progress?.photoUrl.isNullOrBlank()) {
-                        AsyncImage(
-                            model = progress?.photoUrl,
-                            contentDescription = "Player avatar",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                        )
-                    } else {
-                        Surface(
-                            shape = CircleShape,
-                            color = ArcadeRed,
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = (progress?.displayName?.firstOrNull() ?: 'P').uppercase(),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = WarmWhite
-                                )
-                            }
-                        }
-                    }
-
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.world_map_title),
@@ -243,7 +228,7 @@ private fun TopPlayerHeader(
                             color = CoinGold
                         )
                         Text(
-                            text = progress?.displayName ?: "Loading...",
+                            text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleLarge,
                             color = WarmWhite,
                             maxLines = 1,
@@ -268,18 +253,6 @@ private fun TopPlayerHeader(
                             tint = if (soundOn) PipeEmerald else MutedSlate
                         )
                     }
-                    IconButton(
-                        onClick = onSignOut,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("sign_out_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Logout,
-                            contentDescription = stringResource(R.string.sign_out_button),
-                            tint = MutedSlate
-                        )
-                    }
                 }
             }
 
@@ -289,7 +262,7 @@ private fun TopPlayerHeader(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = CoinGold)
-                    Text("Syncing cloud progress...", style = MaterialTheme.typography.bodyMedium, color = MutedSlate)
+                    Text("Loading progress...", style = MaterialTheme.typography.bodyMedium, color = MutedSlate)
                 }
             } else {
                 Row(
@@ -310,7 +283,7 @@ private fun TopPlayerHeader(
                         modifier = Modifier.weight(1f)
                     )
                     Button(
-                        onClick = onOpenLeaderboard,
+                        onClick = onOpenRecords,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = CoinGold,
                             contentColor = DeepSlate
@@ -319,15 +292,15 @@ private fun TopPlayerHeader(
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
-                            .testTag("leaderboard_button")
+                            .testTag("records_button")
                     ) {
                         Icon(
                             imageVector = Icons.Filled.EmojiEvents,
-                            contentDescription = "Open Global Leaderboard",
+                            contentDescription = stringResource(R.string.records_title),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text("RANKS", style = MaterialTheme.typography.labelLarge)
+                        Text("RECORDS", style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }

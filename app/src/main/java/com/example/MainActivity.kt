@@ -1,3 +1,10 @@
+/**
+ * @file MainActivity.kt
+ * @brief Point d'entrée de l'application et graphe de navigation.
+ *
+ * Depuis la v1.1.0 le jeu est 100 % hors-ligne : aucun écran de connexion,
+ * la carte du monde s'ouvre directement.
+ */
 package com.example
 
 import android.os.Bundle
@@ -6,14 +13,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -23,28 +24,32 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.audio.RetroAudioEngine
-import com.example.auth.signOutUser
-import com.example.data.GameCloudRepository
-import com.example.ui.AuthScreen
+import com.example.data.LocalProgressRepository
+import com.example.data.progressDataStore
 import com.example.ui.CampaignViewModel
 import com.example.ui.GameScreen
-import com.example.ui.LeaderboardScreen
+import com.example.ui.RecordsScreen
 import com.example.ui.WorldMapScreen
 import com.example.ui.theme.PixelPlungeTheme
-import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.auth
-import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 
+/** @brief Route de la carte du monde (écran d'accueil). */
 private const val ROUTE_WORLD_MAP = "world_map"
-private const val ROUTE_LEADERBOARD = "leaderboard"
+
+/** @brief Route de l'écran des records locaux. */
+private const val ROUTE_RECORDS = "records"
+
+/** @brief Route d'un niveau, paramétrée par monde et niveau. */
 private const val ROUTE_GAME = "game/{world}/{stage}"
 
+/**
+ * @brief Activité unique de l'application (Jetpack Compose).
+ */
 class MainActivity : ComponentActivity() {
+
+    /**
+     * @brief Initialise l'affichage bord à bord et le contenu Compose.
+     * @param savedInstanceState État sauvegardé de l'activité.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -56,63 +61,25 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
-    val listener = FirebaseAuth.AuthStateListener { auth ->
-        trySend(auth.currentUser)
-    }
-    addAuthStateListener(listener)
-    awaitClose { removeAuthStateListener(listener) }
-}
-
+/**
+ * @brief Crée les dépendances (audio, ViewModel) et le graphe de navigation.
+ */
 @Composable
-fun AppNavigation(auth: FirebaseAuth = Firebase.auth) {
-    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
-    val user = currentUser
-
-    if (user == null) {
-        AuthScreen(
-            onAuthSuccess = { /* AuthStateListener updates currentUser automatically */ }
-        )
-    } else {
-        key(user.uid) {
-            AuthenticatedApp(
-                currentUserId = user.uid,
-                displayName = user.displayName,
-                photoUrl = user.photoUrl?.toString()
-            )
-        }
-    }
-}
-
-@Composable
-private fun AuthenticatedApp(
-    currentUserId: String,
-    displayName: String?,
-    photoUrl: String?
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
-    val audioEngine = remember(currentUserId) { RetroAudioEngine() }
+fun AppNavigation() {
+    val audioEngine = remember { RetroAudioEngine() }
 
     DisposableEffect(audioEngine) {
         onDispose { audioEngine.release() }
     }
 
     val campaignViewModel: CampaignViewModel = viewModel(
-        key = currentUserId,
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) {
                     "APPLICATION_KEY missing from CreationExtras"
                 }
-                val databaseId = app.getString(R.string.firestore_database_id)
-                val db = FirebaseFirestore.getInstance(databaseId)
                 CampaignViewModel(
-                    repository = GameCloudRepository(db),
-                    currentUserId = currentUserId,
-                    displayName = displayName,
-                    photoUrl = photoUrl,
+                    repository = LocalProgressRepository(app.progressDataStore),
                     audioEngine = audioEngine
                 )
             }
@@ -131,19 +98,15 @@ private fun AuthenticatedApp(
                 onPlayStage = { world, stage ->
                     navController.navigate("game/$world/$stage")
                 },
-                onOpenLeaderboard = {
-                    navController.navigate(ROUTE_LEADERBOARD)
-                },
-                onSignOut = {
-                    signOutUser(credentialManager, scope)
+                onOpenRecords = {
+                    navController.navigate(ROUTE_RECORDS)
                 }
             )
         }
 
-        composable(ROUTE_LEADERBOARD) {
-            LeaderboardScreen(
+        composable(ROUTE_RECORDS) {
+            RecordsScreen(
                 viewModel = campaignViewModel,
-                currentUserId = currentUserId,
                 onBack = { navController.popBackStack() }
             )
         }
