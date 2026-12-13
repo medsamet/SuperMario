@@ -3,6 +3,12 @@
 Toutes les modifications notables de ce projet sont consignées dans ce fichier.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [Unreleased]
+
+### Modifié
+- CI : actions GitHub mises à jour (checkout v7, setup-java v6, setup-gradle v6,
+  upload-artifact v7) pour quitter Node 20, déprécié.
+
 ## [1.1.0] - 2026-12-13
 
 ### Supprimé (rupture de compatibilité)
