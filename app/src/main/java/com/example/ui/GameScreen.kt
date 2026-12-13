@@ -1,6 +1,16 @@
+/**
+ * @file GameScreen.kt
+ * @brief Écran de jeu : boucle à pas fixe, caméra, commandes tactiles par glissé, HUD et overlays.
+ */
 package com.example.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
@@ -20,9 +30,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -43,6 +50,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -60,6 +68,10 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -83,6 +95,19 @@ import com.example.ui.theme.SurfaceDark
 import com.example.ui.theme.SurfaceElevated
 import com.example.ui.theme.WarmWhite
 
+/**
+ * @brief Écran d'un niveau.
+ *
+ * Le jeu est forcé en paysage tant que cet écran est affiché. Les déplacements
+ * se font d'un seul doigt n'importe où (voir ::SwipeGestureTracker) ; la boule
+ * de feu garde un bouton, visible uniquement avec la fleur de feu.
+ *
+ * @param world           Numéro du monde.
+ * @param stage           Numéro du niveau.
+ * @param viewModel       ViewModel de la campagne (audio, sauvegarde).
+ * @param onExitToMap     Retour à la carte du monde.
+ * @param onNavigateStage Lance le niveau (monde, niveau) suivant.
+ */
 @Composable
 fun GameScreen(
     world: Int,
@@ -104,11 +129,19 @@ fun GameScreen(
     var snapshot by remember(engine) { mutableStateOf(engine.snapshot()) }
     var stageSaved by remember(engine) { mutableStateOf(false) }
 
-    // Multi-touch & keyboard input state
-    var touchLeft by remember { mutableStateOf(false) }
-    var touchRight by remember { mutableStateOf(false) }
-    var touchJump by remember { mutableStateOf(false) }
+    // Touch (single-finger swipe + fire button) & keyboard input state
+    val density = LocalDensity.current
+    val gesture = remember(density) {
+        with(density) {
+            SwipeGestureTracker(
+                deadZonePx = GESTURE_DEAD_ZONE.toPx(),
+                maxRadiusPx = GESTURE_MAX_RADIUS.toPx(),
+                jumpSwipePx = GESTURE_JUMP_SWIPE.toPx()
+            )
+        }
+    }
     var touchFire by remember { mutableStateOf(false) }
+    var viewportSize by remember { mutableStateOf(IntSize.Zero) }
 
     var keyLeft by remember { mutableStateOf(false) }
     var keyRight by remember { mutableStateOf(false) }
@@ -117,6 +150,31 @@ fun GameScreen(
 
     var prevJumpHeld by remember { mutableStateOf(false) }
     var prevFireHeld by remember { mutableStateOf(false) }
+
+    // Force landscape while playing; restore free orientation when leaving.
+    val context = LocalContext.current
+    DisposableEffect(context) {
+        val activity = context.findActivity()
+        val previous = activity?.requestedOrientation
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        onDispose {
+            activity?.requestedOrientation = previous ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+
+    // Release the fire input if the fire flower is lost while the button is held.
+    val hasFireFlower = snapshot.player.powerState == PowerState.FIRE
+    LaunchedEffect(hasFireFlower) {
+        if (!hasFireFlower) touchFire = false
+    }
+
+    // Visible width in tiles (tile size = screen height / rows) -> centred camera.
+    LaunchedEffect(engine, viewportSize) {
+        if (viewportSize.width > 0 && viewportSize.height > 0) {
+            val tilePx = viewportSize.height / snapshot.rows.toFloat()
+            engine.setViewportCols(viewportSize.width / tilePx)
+        }
+    }
 
     BackHandler {
         if (snapshot.phase == GamePhase.PLAYING) {
@@ -139,11 +197,11 @@ fun GameScreen(
             accumulator += frameDt
 
             while (accumulator >= fixedDt) {
-                val jumpHeld = touchJump || keyJump
+                val jumpHeld = gesture.jumpHeld || keyJump
                 val fireHeld = touchFire || keyFire
                 val input = InputState(
-                    left = touchLeft || keyLeft,
-                    right = touchRight || keyRight,
+                    left = gesture.left || keyLeft,
+                    right = gesture.right || keyRight,
                     jumpHeld = jumpHeld,
                     jumpPressedEdge = jumpHeld && !prevJumpHeld,
                     firePressedEdge = fireHeld && !prevFireHeld
@@ -170,6 +228,7 @@ fun GameScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(DeepSlate)
+            .onSizeChanged { viewportSize = it }
             .focusable()
             .onPreviewKeyEvent { ev ->
                 val pressed = ev.type == KeyEventType.KeyDown
@@ -190,10 +249,29 @@ fun GameScreen(
                 }
             }
     ) {
-        // Full-bleed 16-bit Canvas
+        // Full-bleed 16-bit Canvas, also the single-finger gesture surface
         GameCanvas(
             snapshot = snapshot,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("gesture_surface")
+                .pointerInput(gesture) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val pointerId = down.id
+                        gesture.onDown(down.position.x, down.position.y)
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == pointerId } ?: break
+                                if (!change.pressed) break
+                                gesture.onMove(change.position.x, change.position.y)
+                            }
+                        } finally {
+                            gesture.onUp()
+                        }
+                    }
+                }
         )
 
         // Safe-area HUD & Ergonomic Multi-touch Controls
@@ -219,87 +297,29 @@ fun GameScreen(
                 }
             )
 
-            // Bottom Multi-touch Controls
+            // Fire button only (movement and jump are swipe gestures)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.Bottom
             ) {
-                // D-Pad Left / Right
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TouchGameButton(
-                        isPressed = touchLeft,
-                        onPressedChange = { touchLeft = it },
-                        backgroundColor = SurfaceDark.copy(alpha = 0.72f),
-                        borderColor = WarmWhite.copy(alpha = 0.55f),
-                        modifier = Modifier
-                            .size(68.dp)
-                            .testTag("control_left")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Move Left",
-                            tint = WarmWhite,
-                            modifier = Modifier.size(30.dp)
-                        )
-                    }
-                    TouchGameButton(
-                        isPressed = touchRight,
-                        onPressedChange = { touchRight = it },
-                        backgroundColor = SurfaceDark.copy(alpha = 0.72f),
-                        borderColor = WarmWhite.copy(alpha = 0.55f),
-                        modifier = Modifier
-                            .size(68.dp)
-                            .testTag("control_right")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "Move Right",
-                            tint = WarmWhite,
-                            modifier = Modifier.size(30.dp)
-                        )
-                    }
-                }
-
-                // Action Buttons: Fireball (B) + Jump (A)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    val hasFire = snapshot.player.powerState == PowerState.FIRE
+                if (snapshot.player.powerState == PowerState.FIRE) {
                     TouchGameButton(
                         isPressed = touchFire,
                         onPressedChange = { touchFire = it },
-                        backgroundColor = if (hasFire) LavaOrange.copy(alpha = 0.85f) else SurfaceDark.copy(alpha = 0.45f),
-                        borderColor = if (hasFire) CoinGold else BorderPixel,
+                        backgroundColor = LavaOrange.copy(alpha = 0.85f),
+                        borderColor = CoinGold,
                         modifier = Modifier
-                            .size(62.dp)
+                            .size(64.dp)
                             .testTag("control_fire")
                     ) {
                         Icon(
                             imageVector = Icons.Filled.LocalFireDepartment,
                             contentDescription = "Throw Fireball",
-                            tint = if (hasFire) WarmWhite else MutedSlate.copy(alpha = 0.5f),
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-
-                    TouchGameButton(
-                        isPressed = touchJump,
-                        onPressedChange = { touchJump = it },
-                        backgroundColor = ArcadeRed.copy(alpha = 0.85f),
-                        borderColor = CoinGold,
-                        modifier = Modifier
-                            .size(76.dp)
-                            .testTag("control_jump")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.ArrowUpward,
-                            contentDescription = "Jump",
                             tint = WarmWhite,
-                            modifier = Modifier.size(34.dp)
+                            modifier = Modifier.size(30.dp)
                         )
                     }
                 }
@@ -727,4 +747,23 @@ private fun ScoreLine(label: String, value: String) {
         Text(text = label, style = MaterialTheme.typography.labelSmall, color = MutedSlate)
         Text(text = value, style = MaterialTheme.typography.labelLarge, color = CoinGold)
     }
+}
+
+/** @brief Déplacement horizontal minimal avant de marcher. */
+private val GESTURE_DEAD_ZONE = 14.dp
+
+/** @brief Écart horizontal maximal avant que l'ancre suive le doigt. */
+private val GESTURE_MAX_RADIUS = 56.dp
+
+/** @brief Course vers le haut déclenchant un saut. */
+private val GESTURE_JUMP_SWIPE = 32.dp
+
+/**
+ * @brief Remonte la chaîne des ContextWrapper jusqu'à l'Activity.
+ * @return L'Activity hôte, ou null.
+ */
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

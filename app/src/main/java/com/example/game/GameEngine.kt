@@ -35,6 +35,10 @@ class GameEngine(
 
     private var nextEntityId = 100
     private var cameraX = 0f
+
+    /** @brief Largeur visible à l'écran, en tuiles (mise à jour par l'UI). */
+    private var viewportCols = CameraMath.DEFAULT_VIEWPORT_COLS
+    private var viewportMeasured = false
     private var score = 0
     private var coins = 0
     private var timeAccumulator = 0f
@@ -55,6 +59,22 @@ class GameEngine(
         const val JUMP_VELOCITY = -14.6f
         const val COYOTE_TIME = 0.11f
         const val JUMP_BUFFER = 0.13f
+    }
+
+    /**
+     * @brief Indique au moteur la largeur visible à l'écran pour centrer la caméra.
+     *
+     * À la première mesure, la caméra est placée directement (sans lissage).
+     *
+     * @param cols Largeur visible en tuiles (largeur écran / taille d'une tuile).
+     */
+    fun setViewportCols(cols: Float) {
+        if (cols <= 0f || cols.isNaN()) return
+        viewportCols = cols
+        if (!viewportMeasured) {
+            viewportMeasured = true
+            cameraX = CameraMath.target(player.x + player.width / 2f, viewportCols, this.cols)
+        }
     }
 
     fun togglePause() {
@@ -136,8 +156,8 @@ class GameEngine(
         checkCoinPickups()
         checkFlagpole()
 
-        // Smooth camera tracking
-        val targetCam = max(0f, min(cols - 18f, player.x - 6.5f))
+        // Smooth camera tracking: player centred horizontally, clamped to level bounds
+        val targetCam = CameraMath.target(player.x + player.width / 2f, viewportCols, cols)
         cameraX += (targetCam - cameraX) * min(1f, dt * 8f)
     }
 
@@ -475,7 +495,7 @@ class GameEngine(
             }
 
             // Only simulate enemies near or inside active camera region
-            if (abs(e.x - player.x) > 22f) continue
+            if (abs(e.x - player.x) > max(22f, viewportCols / 2f + 4f)) continue
 
             var vx = e.vx
             var vy = min(16f, e.vy + GRAVITY * dt)
