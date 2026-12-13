@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Plunge – Manuel utilisateur v1.1.0</title>
+<style>
+  :root { --bg:#0f1322; --card:#181e33; --border:#2c3557; --text:#eef1f7; --muted:#9aa3bf; --gold:#fbd000; --red:#e5433a; --green:#43b047; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  main { max-width:760px; margin:0 auto; padding:24px 18px 60px; }
+  h1 { color:var(--gold); font-size:1.7rem; margin:0 0 4px; }
+  .version { color:var(--muted); margin:0 0 24px; }
+  h2 { color:var(--gold); font-size:1.2rem; border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:32px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin:12px 0; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:.95rem; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  kbd { background:#252d4a; border:1px solid var(--border); border-radius:5px; padding:1px 6px; font-size:.85rem; }
+  .note { border-left:4px solid var(--gold); }
+  .warn { border-left:4px solid var(--red); }
+  nav a { color:var(--gold); }
+  ol, ul { padding-left:22px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pixel Plunge</h1>
+  <p class="version">Manuel utilisateur — version 1.1.0</p>
+
+  <nav class="card">
+    <strong>Sommaire</strong>
+    <ol>
+      <li><a href="#installation">Installation</a></li>
+      <li><a href="#carte">Carte du monde</a></li>
+      <li><a href="#commandes">Commandes</a></li>
+      <li><a href="#jeu">Règles du jeu</a></li>
+      <li><a href="#records">Records</a></li>
+      <li><a href="#sauvegarde">Sauvegarde</a></li>
+      <li><a href="#faq">Questions fréquentes</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="installation">1. Installation</h2>
+  <ol>
+    <li>Sur GitHub, ouvrez l'onglet <strong>Actions</strong> du dépôt, puis la dernière exécution réussie.</li>
+    <li>Dans <strong>Artifacts</strong>, téléchargez <code>pixel-plunge-debug-&lt;n&gt;</code> (fichier ZIP).</li>
+    <li>Extrayez <code>app-debug.apk</code> et ouvrez-le sur le téléphone.</li>
+    <li>Autorisez l'installation d'applications inconnues si Android le demande.</li>
+  </ol>
+  <div class="card note">Android 7.0 (API 24) minimum. Aucune connexion Internet ni aucun compte ne sont nécessaires.</div>
+  <div class="card warn">Si une ancienne version (avec connexion Google) est installée, désinstallez-la d'abord si l'installation échoue (signature différente).</div>
+
+  <h2 id="carte">2. Carte du monde</h2>
+  <p>L'application s'ouvre directement sur la carte du monde.</p>
+  <table>
+    <tr><th>Élément</th><th>Rôle</th></tr>
+    <tr><td>Icône haut-parleur</td><td>Active ou coupe les effets sonores (réglage mémorisé).</td></tr>
+    <tr><td>SCORE / STARS</td><td>Total des meilleurs scores et des étoiles (sur 27).</td></tr>
+    <tr><td>Bouton <strong>RECORDS</strong></td><td>Ouvre l'écran des records.</td></tr>
+    <tr><td>Carte de niveau ▶</td><td>Lance le niveau. Affiche ses étoiles et son meilleur score.</td></tr>
+    <tr><td>Cadenas</td><td>Niveau verrouillé : terminez le niveau précédent.</td></tr>
+  </table>
+
+  <h2 id="commandes">3. Commandes</h2>
+  <table>
+    <tr><th>Action</th><th>Écran tactile</th><th>Clavier / manette</th></tr>
+    <tr><td>Gauche / droite</td><td>Flèches en bas à gauche</td><td><kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd></td></tr>
+    <tr><td>Sauter</td><td>Flèche vers le haut (bas à droite) — maintenir pour sauter plus haut</td><td><kbd>Espace</kbd>, <kbd>W</kbd>, <kbd>↑</kbd></td></tr>
+    <tr><td>Boule de feu</td><td>Bouton flamme (avec la fleur de feu)</td><td><kbd>Z</kbd>, <kbd>J</kbd>, <kbd>Entrée</kbd></td></tr>
+    <tr><td>Pause</td><td>Bouton pause en haut / touche Retour</td><td>—</td></tr>
+  </table>
+
+  <h2 id="jeu">4. Règles du jeu</h2>
+  <ul>
+    <li><strong>But :</strong> atteindre le drapeau en fin de niveau avant la fin du chrono.</li>
+    <li><strong>Pièces :</strong> +100 points chacune ; blocs <em>?</em> à frapper par dessous.</li>
+    <li><strong>Super champignon :</strong> le personnage grandit et encaisse un coup de plus.</li>
+    <li><strong>Fleur de feu :</strong> permet de lancer des boules de feu.</li>
+    <li><strong>Ennemis :</strong> sautez dessus pour les éliminer ; les carapaces peuvent être poussées.</li>
+    <li><strong>Danger :</strong> trous et lave font perdre le niveau immédiatement.</li>
+    <li><strong>Bonus de temps :</strong> 25 points par seconde restante à l'arrivée.</li>
+    <li><strong>Étoiles :</strong> 1 à 3 selon le score final (seuils propres à chaque niveau).</li>
+  </ul>
+  <table>
+    <tr><th>Monde</th><th>Niveaux</th></tr>
+    <tr><td>1 – Sunny Meadows</td><td>Acorn Plains, Brick Bridge, Pipe Valley</td></tr>
+    <tr><td>2 – Twilight Caverns</td><td>Crystal Grotto, Shell Gallery, Abyssal Pillars</td></tr>
+    <tr><td>3 – Ember Fortress</td><td>Magma Causeway, Obsidian Keep, Final Bastion</td></tr>
+  </table>
+
+  <h2 id="records">5. Records</h2>
+  <p>L'écran <strong>RECORDS</strong> affiche les totaux (score, pièces, étoiles) puis, pour chaque niveau, le meilleur score, le meilleur nombre de pièces et les étoiles. Un tiret « — » indique un niveau jamais terminé. Chaque valeur conserve indépendamment son meilleur résultat.</p>
+
+  <h2 id="sauvegarde">6. Sauvegarde</h2>
+  <ul>
+    <li>Sauvegarde automatique à chaque niveau réussi.</li>
+    <li>Données stockées uniquement sur le téléphone.</li>
+    <li>Désinstaller l'application ou « Vider les données » dans les paramètres Android remet la progression à zéro.</li>
+    <li>La progression de la version 1.0.0 (stockée en ligne) n'est pas reprise.</li>
+  </ul>
+
+  <h2 id="faq">7. Questions fréquentes</h2>
+  <div class="card"><strong>Pas de son ?</strong><br>Vérifiez l'icône haut-parleur sur la carte du monde et le volume « média » du téléphone.</div>
+  <div class="card"><strong>Niveau verrouillé ?</strong><br>Les niveaux se débloquent dans l'ordre : terminez le précédent.</div>
+  <div class="card"><strong>Message « Save failed » ?</strong><br>L'écriture sur l'appareil a échoué (stockage plein, par exemple). Libérez de l'espace puis rejouez le niveau.</div>
+</main>
+</body>
+</html>
