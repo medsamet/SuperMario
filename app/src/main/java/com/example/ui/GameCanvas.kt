@@ -328,6 +328,8 @@ private fun DrawScope.drawParallaxScenery(
         WorldTheme.SUNNY_MEADOWS -> Color.White.copy(alpha = 0.85f)
         WorldTheme.TWILIGHT_CAVERNS -> Color(0xFF6B7CFF).copy(alpha = 0.25f)
         WorldTheme.EMBER_FORTRESS -> Color(0xFFFF6D3B).copy(alpha = 0.20f)
+        WorldTheme.FROZEN_PEAKS -> Color.White.copy(alpha = 0.75f)
+        WorldTheme.SKY_KINGDOM -> Color.White.copy(alpha = 0.92f)
     }
 
     val span = tilePx * 11f

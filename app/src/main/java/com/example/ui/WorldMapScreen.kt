@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.StageRecord
+import com.example.data.ProgressRules
 import com.example.data.UiState
 import com.example.data.UserProgress
 import com.example.game.LevelCatalog
@@ -74,7 +75,7 @@ import com.example.ui.theme.SurfaceElevated
 import com.example.ui.theme.WarmWhite
 
 /**
- * @brief Écran d'accueil listant les 3 mondes et leurs 9 niveaux.
+ * @brief Écran d'accueil listant les 5 mondes et leurs 15 niveaux.
  * @param viewModel     ViewModel de la campagne.
  * @param onPlayStage   Appelé avec (monde, niveau) quand un niveau débloqué est choisi.
  * @param onOpenRecords Ouvre l'écran des records locaux.
@@ -341,7 +342,7 @@ private fun WorldSectionCard(
     isWide: Boolean,
     onPlayStage: (Int, Int) -> Unit
 ) {
-    val unlockedLinear = (unlockedWorld - 1) * 3 + unlockedStage
+    val unlockedLinear = ProgressRules.linearIndex(unlockedWorld, unlockedStage)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -387,7 +388,7 @@ private fun WorldSectionCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     stages.forEach { def ->
-                        val stageLinear = (def.world - 1) * 3 + def.stage
+                        val stageLinear = ProgressRules.linearIndex(def.world, def.stage)
                         val isUnlocked = stageLinear <= unlockedLinear
                         StageTileCard(
                             stage = def,
@@ -406,7 +407,7 @@ private fun WorldSectionCard(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     stages.forEach { def ->
-                        val stageLinear = (def.world - 1) * 3 + def.stage
+                        val stageLinear = ProgressRules.linearIndex(def.world, def.stage)
                         val isUnlocked = stageLinear <= unlockedLinear
                         StageTileCard(
                             stage = def,

@@ -54,7 +54,12 @@ class ProgressRulesTest {
 
     @Test
     fun clearingFinalStageKeepsUnlock() {
-        assertEquals(3 to 3, ProgressRules.nextUnlock(3, 3, clear(3, 3, 1, 0, 1)))
+        assertEquals(5 to 3, ProgressRules.nextUnlock(5, 3, clear(5, 3, 1, 0, 1)))
+    }
+
+    @Test
+    fun clearingWorldThreeUnlocksWorldFour() {
+        assertEquals(4 to 1, ProgressRules.nextUnlock(3, 3, clear(3, 3, 1, 0, 1)))
     }
 
     @Test
@@ -75,7 +80,8 @@ class ProgressRulesTest {
     @Test
     fun stageIdValidation() {
         assertTrue(ProgressRules.isValidStageId("3-3"))
-        assertFalse(ProgressRules.isValidStageId("4-1"))
+        assertTrue(ProgressRules.isValidStageId("5-3"))
+        assertFalse(ProgressRules.isValidStageId("6-1"))
         assertFalse(ProgressRules.isValidStageId("1-1x"))
     }
 }

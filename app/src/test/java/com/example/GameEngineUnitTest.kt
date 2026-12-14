@@ -16,8 +16,8 @@ class GameEngineUnitTest {
     private fun quietAudio(): RetroAudioEngine = RetroAudioEngine().apply { soundEnabled = false }
 
     @Test
-    fun allNineStagesParseWithFlagpoleAndGround() {
-        assertEquals(9, LevelCatalog.stages.size)
+    fun allStagesParseWithFlagpoleAndGround() {
+        assertEquals(15, LevelCatalog.stages.size)
         for (def in LevelCatalog.stages) {
             val parsed = LevelCatalog.parse(def)
             var hasFlag = false

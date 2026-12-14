@@ -51,14 +51,7 @@ class GameEngine(
     private var clearResult: StageClearResult? = null
 
     private companion object {
-        const val GRAVITY = 30f
-        const val MOVE_ACCEL = 32f
-        const val AIR_ACCEL = 22f
-        const val FRICTION = 26f
-        const val MAX_SPEED = 8.4f
-        const val JUMP_VELOCITY = -14.6f
-        const val COYOTE_TIME = 0.11f
-        const val JUMP_BUFFER = 0.13f
+        const val GRAVITY = PlayerPhysics.GRAVITY
     }
 
     /**
@@ -161,50 +154,23 @@ class GameEngine(
         cameraX += (targetCam - cameraX) * min(1f, dt * 8f)
     }
 
+    /**
+     * @brief Met à jour le joueur : physique pure (::PlayerPhysics) puis effets de jeu
+     *        (son, boule de feu, blocs heurtés, mort).
+     * @param dt    Durée du pas (s).
+     * @param input Commandes du pas.
+     */
     private fun updatePlayer(dt: Float, input: InputState) {
-        var vx = player.vx
-        var vy = player.vy
-        var facing = player.facingRight
         val invuln = max(0f, player.invulnTimer - dt)
         val fireCd = max(0f, player.fireCooldown - dt)
 
-        val accel = if (player.onGround) MOVE_ACCEL else AIR_ACCEL
-        if (input.left && !input.right) {
-            vx -= accel * dt
-            facing = false
-        } else if (input.right && !input.left) {
-            vx += accel * dt
-            facing = true
-        } else if (player.onGround) {
-            if (abs(vx) <= FRICTION * dt) {
-                vx = 0f
-            } else {
-                vx -= kotlin.math.sign(vx) * FRICTION * dt
-            }
-        } else {
-            vx *= (1f - 1.5f * dt)
-        }
-        vx = vx.coerceIn(-MAX_SPEED, MAX_SPEED)
+        val result = PlayerPhysics.step(player, input, dt, tiles)
+        val moved = result.player
+        val facing = moved.facingRight
 
-        val coyote = if (player.onGround) COYOTE_TIME else max(0f, player.coyoteTimer - dt)
-        val jumpBuf = if (input.jumpPressedEdge) JUMP_BUFFER else max(0f, player.jumpBufferTimer - dt)
-
-        var newJumpBuf = jumpBuf
-        var newCoyote = coyote
-        var onGround = player.onGround
-
-        if (newJumpBuf > 0f && newCoyote > 0f) {
-            vy = JUMP_VELOCITY
-            onGround = false
-            newJumpBuf = 0f
-            newCoyote = 0f
+        if (result.jumped) {
             stompCombo = 0
             audio.play(SoundEffect.JUMP)
-        }
-
-        // Variable jump height cut when jump button released early
-        if (!input.jumpHeld && vy < -5.5f) {
-            vy *= 0.62f
         }
 
         // Fireball throw
@@ -224,61 +190,25 @@ class GameEngine(
             audio.play(SoundEffect.FIREBALL)
         }
 
-        vy = min(18f, vy + GRAVITY * dt)
-
-        // Move horizontally & resolve tile collisions
-        var nx = (player.x + vx * dt).coerceAtLeast(0f)
-        if (nx + player.width > cols) {
-            nx = cols - player.width
-            vx = 0f
-        }
-        if (collidesSolid(nx, player.y, player.width, player.height)) {
-            if (vx > 0f) {
-                val rightCol = ((nx + player.width) - 0.001f).toInt()
-                nx = rightCol - player.width - 0.001f
-            } else if (vx < 0f) {
-                val leftCol = nx.toInt()
-                nx = leftCol + 1.001f
-            }
-            vx = 0f
+        if (result.landed) stompCombo = 0
+        if (result.headHitRow >= 0) {
+            onHeadHitBlocks(moved.x, moved.width, result.headHitRow)
         }
 
-        // Move vertically & resolve tile collisions
-        var ny = player.y + vy * dt
-        var landed = false
-        if (collidesSolid(nx, ny, player.width, player.height)) {
-            if (vy > 0f) {
-                val bottomRow = ((ny + player.height) - 0.001f).toInt()
-                ny = bottomRow - player.height - 0.001f
-                vy = 0f
-                landed = true
-                stompCombo = 0
-            } else if (vy < 0f) {
-                val topRow = ny.toInt()
-                ny = topRow + 1.001f
-                vy = 0f
-                onHeadHitBlocks(nx, player.width, topRow)
-            }
-        }
-
-        // Lava or pit fall check
-        if (ny + player.height > rows + 0.5f || touchesLava(nx, ny, player.width, player.height)) {
+        // Lava or pit fall
+        if (result.died) {
             triggerDeath()
             return
         }
 
-        val animTimer = if (abs(vx) > 0.3f && landed) player.animTimer + dt * (abs(vx) * 1.4f) else 0f
+        val animTimer = if (abs(moved.vx) > 0.3f && result.landed) {
+            player.animTimer + dt * (abs(moved.vx) * 1.4f)
+        } else {
+            0f
+        }
 
-        player = player.copy(
-            x = nx,
-            y = ny,
-            vx = vx,
-            vy = vy,
-            facingRight = facing,
-            onGround = landed,
+        player = moved.copy(
             invulnTimer = invuln,
-            coyoteTimer = if (landed) COYOTE_TIME else newCoyote,
-            jumpBufferTimer = newJumpBuf,
             animTimer = animTimer,
             fireCooldown = updatedFireCd
         )
@@ -766,19 +696,7 @@ class GameEngine(
         return false
     }
 
-    private fun isSolid(kind: TileKind): Boolean = when (kind) {
-        TileKind.GROUND,
-        TileKind.BRICK,
-        TileKind.QUESTION_COIN,
-        TileKind.QUESTION_POWERUP,
-        TileKind.USED_BLOCK,
-        TileKind.STONE,
-        TileKind.PIPE_TOP_LEFT,
-        TileKind.PIPE_TOP_RIGHT,
-        TileKind.PIPE_BODY_LEFT,
-        TileKind.PIPE_BODY_RIGHT -> true
-        else -> false
-    }
+    private fun isSolid(kind: TileKind): Boolean = PlayerPhysics.isSolid(kind)
 
     private fun isInteractiveBlock(kind: TileKind): Boolean = when (kind) {
         TileKind.BRICK,

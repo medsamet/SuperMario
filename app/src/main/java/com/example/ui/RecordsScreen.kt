@@ -65,7 +65,7 @@ import com.example.ui.theme.SurfaceElevated
 import com.example.ui.theme.WarmWhite
 
 /**
- * @brief Affiche les totaux et, pour chacun des 9 niveaux, le meilleur score,
+ * @brief Affiche les totaux et, pour chacun des 15 niveaux, le meilleur score,
  *        les pièces et les étoiles obtenus sur cet appareil.
  * @param viewModel ViewModel de la campagne.
  * @param onBack    Retour à la carte du monde.

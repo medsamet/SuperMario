@@ -7,11 +7,13 @@
  */
 package com.example.data
 
+import com.example.game.LevelCatalog
+
 /** @brief Nombre de mondes de la campagne. */
-const val WORLD_COUNT = 3
+const val WORLD_COUNT = LevelCatalog.WORLD_COUNT
 
 /** @brief Nombre de niveaux par monde. */
-const val STAGES_PER_WORLD = 3
+const val STAGES_PER_WORLD = LevelCatalog.STAGES_PER_WORLD
 
 /** @brief Nombre maximal d'étoiles (3 par niveau). */
 const val MAX_TOTAL_STARS = WORLD_COUNT * STAGES_PER_WORLD * 3

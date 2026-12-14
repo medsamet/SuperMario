@@ -20,12 +20,12 @@ object ProgressRules {
     const val MAX_STAGE_COINS = 9_999L
 
     /** @brief Format valide d'un identifiant de niveau. */
-    private val STAGE_ID_REGEX = Regex("^[1-3]-[1-3]$")
+    private val STAGE_ID_REGEX = Regex("^[1-$WORLD_COUNT]-[1-$STAGES_PER_WORLD]$")
 
     /**
      * @brief Convertit (monde, niveau) en rang linéaire 1..9.
-     * @param world Numéro du monde (1..3).
-     * @param stage Numéro du niveau (1..3).
+     * @param world Numéro du monde (1..::WORLD_COUNT).
+     * @param stage Numéro du niveau (1..::STAGES_PER_WORLD).
      * @return Rang linéaire du niveau dans la campagne.
      */
     fun linearIndex(world: Int, stage: Int): Int = (world - 1) * STAGES_PER_WORLD + stage
@@ -33,7 +33,7 @@ object ProgressRules {
     /**
      * @brief Indique si un identifiant de niveau est valide.
      * @param stageId Identifiant à vérifier (ex. « 2-3 »).
-     * @return true si l'identifiant respecte le format « [1-3]-[1-3] ».
+     * @return true si l'identifiant respecte le format « monde-niveau » (ex. « 5-3 »).
      */
     fun isValidStageId(stageId: String): Boolean = STAGE_ID_REGEX.matches(stageId)
 

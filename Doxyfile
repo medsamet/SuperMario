@@ -1,6 +1,6 @@
 # Doxyfile minimal pour Pixel Plunge (Kotlin traité comme Java).
 PROJECT_NAME           = "Pixel Plunge"
-PROJECT_NUMBER         = 1.2.0
+PROJECT_NUMBER         = 1.3.0
 PROJECT_BRIEF          = "Jeu de plateforme rétro Android hors-ligne"
 OUTPUT_DIRECTORY       = docs/api
 OUTPUT_LANGUAGE        = French

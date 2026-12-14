@@ -49,6 +49,32 @@ enum class WorldTheme(
         groundTop = Color(0xFFB54132),
         groundDirt = Color(0xFF54282C),
         accentColor = Color(0xFFFF5A1F)
+    ),
+    /** @brief Monde 4 : sommets glacés (v1.3.0). */
+    FROZEN_PEAKS(
+        worldNumber = 4,
+        title = "Frozen Peaks",
+        subtitle = "Icy ridges & snowy crevasses",
+        skyTop = Color(0xFF7FB8E6),
+        skyBottom = Color(0xFFDDF1FF),
+        hillBack = Color(0xFFCFE4F4),
+        hillFront = Color(0xFFA9CBE6),
+        groundTop = Color(0xFFF7FBFF),
+        groundDirt = Color(0xFF6F9CC4),
+        accentColor = Color(0xFF4FC3F7)
+    ),
+    /** @brief Monde 5 : royaume des nuages (v1.3.0). */
+    SKY_KINGDOM(
+        worldNumber = 5,
+        title = "Sky Kingdom",
+        subtitle = "Cloud bridges high above the storm",
+        skyTop = Color(0xFF3A6FD8),
+        skyBottom = Color(0xFFFFD9A8),
+        hillBack = Color(0xFFF1F4FF),
+        hillFront = Color(0xFFDCE4F8),
+        groundTop = Color(0xFFFFFFFF),
+        groundDirt = Color(0xFFC7D3EA),
+        accentColor = Color(0xFFFFC94D)
     );
 
     companion object {

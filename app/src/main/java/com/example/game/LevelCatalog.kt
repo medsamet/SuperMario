@@ -23,7 +23,16 @@ data class ParsedLevel(
     val initialEnemies: List<EnemyEntity>
 )
 
+/**
+ * @brief Catalogue des niveaux : 5 mondes de 3 niveaux, et analyse des grilles.
+ */
 object LevelCatalog {
+
+    /** @brief Nombre de mondes. */
+    const val WORLD_COUNT = 5
+
+    /** @brief Nombre de niveaux par monde. */
+    const val STAGES_PER_WORLD = 3
 
     val stages: List<StageDefinition> by lazy {
         listOf(
@@ -256,16 +265,16 @@ object LevelCatalog {
                     structures = { g ->
                         g.stoneCeiling(0..104)
                         g.set(10, 9, 'P'); g.set(12, 9, '?')
-                        g.pillar(20, 9)
+                        g.pillar(20, 9); g.set(19, 11, 'S');
                         g.bricks(24..28, 9); g.set(26, 9, '?')
-                        g.pillar(32, 8)
+                        g.pillar(32, 8); g.set(31, 10, 'S'); g.set(30, 12, 'S');
                         g.pipe(37, 10)
                         g.set(41, 9, 'P')
-                        g.pillar(46, 9)
+                        g.pillar(46, 9); g.set(45, 11, 'S');
                         g.bricks(50..57, 9); g.set(53, 5, '?'); g.set(55, 5, 'P')
-                        g.pillar(62, 8)
+                        g.pillar(62, 8); g.set(61, 10, 'S'); g.set(60, 12, 'S');
                         g.bricks(66..73, 9); g.set(69, 9, '?')
-                        g.pillar(78, 9)
+                        g.pillar(78, 9); g.set(77, 11, 'S');
                         g.stairUp(84, 12, 5)
                         g.flag(100)
                     },
@@ -383,15 +392,15 @@ object LevelCatalog {
                         g.set(9, 9, 'P'); g.set(11, 9, '?'); g.set(13, 9, 'P')
                         g.bricks(17..19, 9)
                         g.bricks(22..26, 9); g.set(24, 5, '?')
-                        g.pillar(31, 8)
+                        g.pillar(31, 8); g.set(30, 10, 'S'); g.set(29, 12, 'S');
                         g.pipe(37, 10)
                         g.bricks(41..43, 9); g.set(42, 9, 'P')
-                        g.pillar(47, 9)
+                        g.pillar(47, 9); g.set(46, 11, 'S');
                         g.bricks(52..59, 9); g.set(55, 9, '?'); g.set(57, 5, 'P')
                         g.bricks(63..65, 8); g.set(64, 7, 'C')
                         g.pipe(70, 9)
                         g.bricks(74..76, 9)
-                        g.pillar(80, 9)
+                        g.pillar(80, 9); g.set(79, 11, 'S');
                         g.bricks(85..89, 9); g.set(87, 9, '?')
                         g.bricks(92..94, 8)
                         g.stairUp(98, 12, 5)
@@ -410,17 +419,287 @@ object LevelCatalog {
                         103 to EnemyKind.SHELLBACK
                     )
                 )
+            ),
+            // WORLD 4: FROZEN PEAKS
+            StageDefinition(
+                stageId = "4-1",
+                world = 4,
+                stage = 1,
+                title = "Frostbite Slopes",
+                theme = WorldTheme.FROZEN_PEAKS,
+                timeLimitSeconds = 200,
+                threeStarScore = 7600,
+                twoStarScore = 4600,
+                rows = buildStageRows(
+                    length = 108,
+                    pits = listOf(22..24, 40..43, 64..67, 86..88),
+                    lavaPits = emptyList(),
+                    structures = { g ->
+                        g.set(10, 9, 'P'); g.set(12, 9, '?')
+                        g.bricks(14..16, 9); g.set(15, 9, '?')
+                        g.pipe(30, 10)
+                        g.bricks(38..45, 9); g.set(41, 5, '?')
+                        g.stairUp(50, 12, 3)
+                        g.stairDown(53, 12, 3)
+                        g.pillar(65, 10)
+                        g.bricks(72..76, 9); g.set(74, 9, 'P')
+                        g.pipe(80, 10)
+                        g.stairUp(92, 12, 4)
+                        g.flag(102)
+                    },
+                    enemies = listOf(
+                        18 to EnemyKind.SHROOMLING,
+                        28 to EnemyKind.SHELLBACK,
+                        35 to EnemyKind.SHROOMLING,
+                        47 to EnemyKind.SHROOMLING,
+                        58 to EnemyKind.SHELLBACK,
+                        70 to EnemyKind.SHROOMLING,
+                        77 to EnemyKind.SHROOMLING,
+                        84 to EnemyKind.SHELLBACK,
+                        97 to EnemyKind.SHROOMLING
+                    )
+                )
+            ),
+            StageDefinition(
+                stageId = "4-2",
+                world = 4,
+                stage = 2,
+                title = "Glacier Grotto",
+                theme = WorldTheme.FROZEN_PEAKS,
+                timeLimitSeconds = 200,
+                threeStarScore = 7900,
+                twoStarScore = 4800,
+                rows = buildStageRows(
+                    length = 112,
+                    pits = listOf(20..23, 36..40, 58..61, 78..82, 96..98),
+                    lavaPits = emptyList(),
+                    structures = { g ->
+                        g.stoneCeiling(0..106)
+                        g.set(9, 9, '?'); g.set(11, 9, 'P'); g.set(13, 9, '?')
+                        g.pipe(26, 10)
+                        g.bricks(30..33, 9); g.set(32, 9, '?')
+                        g.pillar(38, 10)
+                        g.bricks(44..50, 9); g.set(47, 5, 'P')
+                        g.stairUp(53, 12, 3)
+                        g.pillar(60, 9); g.set(59, 11, 'S')
+                        g.pipe(66, 10)
+                        g.bricks(70..74, 8); g.set(72, 7, 'C')
+                        g.pillar(80, 10)
+                        g.bricks(86..90, 9); g.set(88, 9, '?')
+                        g.stairUp(100, 12, 3)
+                        g.flag(106)
+                    },
+                    enemies = listOf(
+                        15 to EnemyKind.SHROOMLING,
+                        25 to EnemyKind.SHELLBACK,
+                        31 to EnemyKind.SHROOMLING,
+                        45 to EnemyKind.SHELLBACK,
+                        49 to EnemyKind.SHROOMLING,
+                        64 to EnemyKind.SHROOMLING,
+                        72 to EnemyKind.SHELLBACK,
+                        86 to EnemyKind.SHROOMLING,
+                        90 to EnemyKind.SHELLBACK,
+                        104 to EnemyKind.SHROOMLING
+                    )
+                )
+            ),
+            StageDefinition(
+                stageId = "4-3",
+                world = 4,
+                stage = 3,
+                title = "Avalanche Ridge",
+                theme = WorldTheme.FROZEN_PEAKS,
+                timeLimitSeconds = 210,
+                threeStarScore = 8300,
+                twoStarScore = 5100,
+                rows = buildStageRows(
+                    length = 118,
+                    pits = listOf(16..19, 30..34, 47..50, 63..67, 82..86, 100..103),
+                    lavaPits = emptyList(),
+                    structures = { g ->
+                        g.set(9, 9, 'P'); g.set(11, 9, '?')
+                        g.stairUp(24, 12, 3)
+                        g.stairDown(27, 12, 3)
+                        g.bricks(31..33, 9)
+                        g.pipe(40, 10)
+                        g.bricks(44..52, 9); g.set(48, 5, '?')
+                        g.stairUp(56, 12, 4)
+                        g.stairDown(60, 12, 3)
+                        g.pillar(65, 9); g.set(64, 11, 'S')
+                        g.bricks(72..77, 9); g.set(75, 9, 'P')
+                        g.pillar(84, 10)
+                        g.pipe(91, 10)
+                        g.bricks(95..99, 9); g.set(97, 5, '?')
+                        g.stairUp(106, 12, 5)
+                        g.flag(114)
+                    },
+                    enemies = listOf(
+                        13 to EnemyKind.SHELLBACK,
+                        22 to EnemyKind.SHROOMLING,
+                        37 to EnemyKind.SHROOMLING,
+                        43 to EnemyKind.SHELLBACK,
+                        53 to EnemyKind.SHROOMLING,
+                        70 to EnemyKind.SHELLBACK,
+                        74 to EnemyKind.SHROOMLING,
+                        78 to EnemyKind.SHROOMLING,
+                        89 to EnemyKind.SHELLBACK,
+                        94 to EnemyKind.SHROOMLING,
+                        111 to EnemyKind.SHELLBACK
+                    )
+                )
+            ),
+
+            // WORLD 5: SKY KINGDOM
+            StageDefinition(
+                stageId = "5-1",
+                world = 5,
+                stage = 1,
+                title = "Cloud Steps",
+                theme = WorldTheme.SKY_KINGDOM,
+                timeLimitSeconds = 210,
+                threeStarScore = 8600,
+                twoStarScore = 5300,
+                rows = buildStageRows(
+                    length = 114,
+                    pits = listOf(14..17, 26..30, 41..45, 57..61, 73..77, 90..94),
+                    lavaPits = emptyList(),
+                    structures = { g ->
+                        g.set(8, 9, 'P'); g.set(10, 9, '?')
+                        g.bricks(27..29, 10)
+                        g.pipe(35, 10)
+                        g.bricks(42..44, 9); g.set(43, 5, '?')
+                        g.stairUp(49, 12, 3)
+                        g.bricks(58..60, 10); g.set(59, 10, 'P')
+                        g.stairUp(65, 12, 4)
+                        g.stairDown(69, 12, 3)
+                        g.pillar(75, 10)
+                        g.bricks(81..86, 9); g.set(84, 9, '?')
+                        g.bricks(91..93, 10)
+                        g.stairUp(100, 12, 5)
+                        g.flag(110)
+                    },
+                    enemies = listOf(
+                        12 to EnemyKind.SHROOMLING,
+                        21 to EnemyKind.SHELLBACK,
+                        24 to EnemyKind.SHROOMLING,
+                        38 to EnemyKind.SHROOMLING,
+                        52 to EnemyKind.SHELLBACK,
+                        55 to EnemyKind.SHROOMLING,
+                        79 to EnemyKind.SHELLBACK,
+                        83 to EnemyKind.SHROOMLING,
+                        87 to EnemyKind.SHROOMLING,
+                        97 to EnemyKind.SHELLBACK
+                    )
+                )
+            ),
+            StageDefinition(
+                stageId = "5-2",
+                world = 5,
+                stage = 2,
+                title = "Storm Bridges",
+                theme = WorldTheme.SKY_KINGDOM,
+                timeLimitSeconds = 210,
+                threeStarScore = 8900,
+                twoStarScore = 5500,
+                rows = buildStageRows(
+                    length = 116,
+                    pits = listOf(12..16, 24..30, 40..44, 54..60, 70..74, 84..90, 98..101),
+                    lavaPits = emptyList(),
+                    structures = { g ->
+                        g.set(7, 9, '?'); g.set(9, 9, 'P')
+                        g.bricks(25..29, 10); g.set(27, 6, '?')
+                        g.pipe(34, 10)
+                        g.pillar(42, 10)
+                        g.bricks(46..50, 9); g.set(48, 9, '?')
+                        g.bricks(55..59, 10); g.set(57, 6, 'P')
+                        g.stairUp(63, 12, 3)
+                        g.pillar(72, 9); g.set(71, 11, 'S')
+                        g.bricks(77..80, 9)
+                        g.bricks(85..89, 10); g.set(87, 10, '?')
+                        g.pillar(99, 10)
+                        g.stairUp(104, 12, 4)
+                        g.flag(112)
+                    },
+                    enemies = listOf(
+                        10 to EnemyKind.SHROOMLING,
+                        19 to EnemyKind.SHELLBACK,
+                        22 to EnemyKind.SHROOMLING,
+                        37 to EnemyKind.SHELLBACK,
+                        47 to EnemyKind.SHROOMLING,
+                        51 to EnemyKind.SHROOMLING,
+                        66 to EnemyKind.SHELLBACK,
+                        68 to EnemyKind.SHROOMLING,
+                        78 to EnemyKind.SHROOMLING,
+                        82 to EnemyKind.SHELLBACK,
+                        94 to EnemyKind.SHROOMLING
+                    )
+                )
+            ),
+            StageDefinition(
+                stageId = "5-3",
+                world = 5,
+                stage = 3,
+                title = "Sky Citadel",
+                theme = WorldTheme.SKY_KINGDOM,
+                timeLimitSeconds = 220,
+                threeStarScore = 9400,
+                twoStarScore = 5800,
+                rows = buildStageRows(
+                    length = 124,
+                    pits = listOf(13..17, 27..32, 44..48, 58..64, 76..80, 92..97, 108..111),
+                    lavaPits = emptyList(),
+                    structures = { g ->
+                        g.set(8, 9, 'P'); g.set(10, 9, '?')
+                        g.pillar(15, 10)
+                        g.bricks(28..31, 10); g.set(30, 6, '?')
+                        g.pipe(37, 10)
+                        g.stairUp(40, 12, 3)
+                        g.pillar(46, 9); g.set(45, 11, 'S')
+                        g.bricks(51..55, 9); g.set(53, 9, 'P')
+                        g.bricks(59..63, 10); g.set(61, 6, '?')
+                        g.stairUp(67, 12, 4)
+                        g.stairDown(71, 12, 3)
+                        g.pillar(78, 10)
+                        g.bricks(83..88, 9); g.set(86, 5, 'P')
+                        g.bricks(93..96, 10)
+                        g.pipe(101, 10)
+                        g.pillar(110, 10)
+                        g.stairUp(113, 12, 5)
+                        g.flag(120)
+                    },
+                    enemies = listOf(
+                        11 to EnemyKind.SHELLBACK,
+                        21 to EnemyKind.SHROOMLING,
+                        24 to EnemyKind.SHELLBACK,
+                        35 to EnemyKind.SHROOMLING,
+                        50 to EnemyKind.SHELLBACK,
+                        54 to EnemyKind.SHROOMLING,
+                        66 to EnemyKind.SHROOMLING,
+                        74 to EnemyKind.SHELLBACK,
+                        84 to EnemyKind.SHROOMLING,
+                        88 to EnemyKind.SHELLBACK,
+                        100 to EnemyKind.SHROOMLING,
+                        105 to EnemyKind.SHELLBACK
+                    )
+                )
             )
+
         )
     }
 
     fun getStage(world: Int, stage: Int): StageDefinition =
         stages.firstOrNull { it.world == world && it.stage == stage } ?: stages.first()
 
+    /**
+     * @brief Niveau suivant dans la campagne.
+     * @param world Monde courant.
+     * @param stage Niveau courant.
+     * @return (monde, niveau) suivant, ou null après le dernier niveau.
+     */
     fun getNextStage(world: Int, stage: Int): Pair<Int, Int>? {
-        val nextStage = if (stage < 3) stage + 1 else 1
-        val nextWorld = if (stage < 3) world else world + 1
-        return if (nextWorld <= 3) nextWorld to nextStage else null
+        val nextStage = if (stage < STAGES_PER_WORLD) stage + 1 else 1
+        val nextWorld = if (stage < STAGES_PER_WORLD) world else world + 1
+        return if (nextWorld <= WORLD_COUNT) nextWorld to nextStage else null
     }
 
     fun parse(def: StageDefinition): ParsedLevel {
