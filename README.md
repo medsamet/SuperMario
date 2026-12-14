@@ -3,14 +3,14 @@
 [![Android CI](https://github.com/medsamet/SuperMario/actions/workflows/android-ci.yml/badge.svg)](https://github.com/medsamet/SuperMario/actions/workflows/android-ci.yml)
 
 Jeu de plateforme rétro 16 bits pour Android, 100 % hors-ligne.
-3 mondes × 3 niveaux, power-ups, ennemis, étoiles et records locaux.
+5 mondes × 3 niveaux, power-ups, ennemis, étoiles et records locaux.
 
-- **Version :** 1.2.0 (versionCode 3) — voir [CHANGELOG.md](CHANGELOG.md)
+- **Version :** 1.3.0 (versionCode 4) — voir [CHANGELOG.md](CHANGELOG.md)
 - **Manuel utilisateur :** [docs/manuel-utilisateur.html](docs/manuel-utilisateur.html)
 
 ## Fonctionnalités
 
-- 9 niveaux : Sunny Meadows, Twilight Caverns, Ember Fortress.
+- 15 niveaux : Sunny Meadows, Twilight Caverns, Ember Fortress, Frozen Peaks, Sky Kingdom.
 - Super champignon, fleur de feu, boules de feu, lave, drapeau de fin.
 - Note de 1 à 3 étoiles par niveau selon le score.
 - Jeu en paysage, caméra centrée sur Mario.
@@ -41,7 +41,7 @@ app/src/main/java/com/example/
 │   ├── ProgressModels.kt      UserProgress, StageRecord, UiState
 │   ├── ProgressRules.kt       Règles pures (records, déblocage, totaux)
 │   └── LocalProgressRepository.kt  Persistance DataStore
-├── game/                      Moteur, caméra (CameraMath), niveaux, sprites
+├── game/                      Moteur, physique (PlayerPhysics), caméra, niveaux, sprites
 └── ui/                        Écrans Compose, geste tactile (SwipeGestureTracker), thème
 ```
 
@@ -53,7 +53,8 @@ Chaque push sur `main` lance `.github/workflows/android-ci.yml` :
 
 1. compile l'APK debug ;
 2. le publie en artefact `pixel-plunge-debug-<n>` (30 jours) ;
-3. exécute les tests unitaires (rapports en artefact).
+3. exécute les tests unitaires (rapports en artefact), dont `LevelSolvabilityTest`
+   qui vérifie que chaque niveau peut être terminé avec la physique réelle du jeu.
 
 Récupération : onglet **Actions** → dernière exécution → **Artifacts**.
 

@@ -3,6 +3,26 @@
 Toutes les modifications notables de ce projet sont consignées dans ce fichier.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versionnage : [SemVer](https://semver.org/lang/fr/).
 
+## [1.3.0] - 2026-12-14
+
+### Corrigé
+- Niveaux 2-3 et 3-3 impossibles à terminer : piliers de 4 à 5 blocs alors que Mario
+  saute 3,43 blocs au maximum. Ajout de marches en pierre devant chaque pilier.
+
+### Ajouté
+- Monde 4 « Frozen Peaks » : Frostbite Slopes, Glacier Grotto, Avalanche Ridge.
+- Monde 5 « Sky Kingdom » : Cloud Steps, Storm Bridges, Sky Citadel.
+- Difficulté progressive (trous plus larges, plus d'ennemis), mêmes éléments de jeu.
+- `LevelSolvabilityTest` : vérifie à chaque build que les 15 niveaux sont terminables
+  avec la physique réelle du jeu (plus auto-tests du solveur : mur de 3 blocs franchissable,
+  mur de 4 blocs détecté comme infranchissable).
+
+### Modifié
+- Physique du joueur extraite dans `PlayerPhysics` (partagée par le moteur et les tests).
+- Nombre de mondes piloté par `LevelCatalog.WORLD_COUNT` (5) : déblocage, identifiants,
+  total d'étoiles (45).
+- Version 1.3.0 (versionCode 4).
+
 ## [1.2.0] - 2026-12-13
 
 ### Modifié
